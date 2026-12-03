@@ -130,8 +130,8 @@
         <p class="etiqueta">Hablemos</p>
         <h2>¿Necesitas ordenar tu trazabilidad?</h2>
         <p>Cuéntanos sobre tu predio o empresa y te respondemos a la brevedad con una propuesta a tu medida.</p>
-      </div>
-      <div class="contacto__vias">
+      
+        <div class="contacto__vias">
         <a class="via" href="https://wa.me/56969099854?text=Hola%2C%20quisiera%20informaci%C3%B3n%20sobre%20sus%20servicios" target="_blank" rel="noopener">
           <span class="via__icono via__icono--wa">
             <svg viewBox="0 0 24 24"><path d="M3 21l1.6-4.7A8.5 8.5 0 1 1 8 19.6Z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 1c-1-.5-2-1.5-2.5-2.5l1-1-1-2Z"/></svg>
@@ -144,13 +144,38 @@
           </span>
           <span><small>Llámanos</small>+56 9 6909 9854</span>
         </a>
-        <a class="via" href="mailto:g.espinoza.escaida@gmail.com">
+        <a class="via via--correo" href="mailto:g.espinoza.escaida@gmail.com">
           <span class="via__icono">
             <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
           </span>
           <span><small>Escríbenos</small>g.espinoza.escaida@gmail.com</span>
         </a>
       </div>
+      </div>
+      <form class="formulario" id="formulario" action="https://formsubmit.co/g.espinoza.escaida@gmail.com" method="POST">
+        <h3>Envíanos un mensaje</h3>
+        <input type="hidden" name="_subject" value="Nuevo contacto desde la web GESPES">
+        <input type="hidden" name="_template" value="table">
+        <input type="text" name="_honey" class="oculto" tabindex="-1" autocomplete="off">
+        <div class="campos">
+          <label>Nombre *<input type="text" name="nombre" required autocomplete="name"></label>
+          <label>Empresa o predio<input type="text" name="empresa" autocomplete="organization"></label>
+          <label>Correo *<input type="email" name="email" required autocomplete="email"></label>
+          <label>Teléfono<input type="tel" name="telefono" autocomplete="tel" placeholder="+56 9 ..."></label>
+          <label class="ancho">Servicio de interés
+            <select name="servicio">
+              <option>Carpetas de cadena de custodia y trazabilidad</option>
+              <option>Capacitaciones</option>
+              <option>Gestión de plataformas de trazabilidad</option>
+              <option>Prevención de riesgos</option>
+              <option>Otro / no estoy seguro</option>
+            </select>
+          </label>
+          <label class="ancho">Mensaje *<textarea name="mensaje" rows="4" required placeholder="Cuéntanos brevemente qué necesitas"></textarea></label>
+        </div>
+        <button type="submit" class="btn">Enviar mensaje</button>
+        <p class="formulario__estado" role="status" aria-live="polite"></p>
+      </form>
     </div>
   </section>
 </main>
@@ -173,6 +198,20 @@
   document.getElementById('anio').textContent = new Date().getFullYear();
   const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add('visible')), { threshold: .15 });
   document.querySelectorAll('.tarjeta, .valores__lista li, .contacto > *').forEach(el => { el.classList.add('aparece'); io.observe(el); });
+  const f = document.getElementById('formulario'), est = f.querySelector('.formulario__estado'), bt = f.querySelector('button');
+  f.addEventListener('submit', async ev => {
+    ev.preventDefault();
+    bt.disabled = true; bt.textContent = 'Enviando…'; est.className = 'formulario__estado'; est.textContent = '';
+    try {
+      const r = await fetch(f.action.replace('formsubmit.co/', 'formsubmit.co/ajax/'), { method: 'POST', headers: { Accept: 'application/json' }, body: new FormData(f) });
+      const d = await r.json();
+      if (!r.ok || d.success === 'false' || d.success === false) throw new Error(d.message);
+      f.reset(); est.classList.add('ok'); est.textContent = '¡Gracias! Recibimos tu mensaje y te contactaremos pronto.';
+    } catch (e) {
+      est.classList.add('error'); est.textContent = 'No pudimos enviar el mensaje. Escríbenos por WhatsApp o al correo de contacto.';
+    }
+    bt.disabled = false; bt.textContent = 'Enviar mensaje';
+  });
 </script>
 </body>
 </html>
